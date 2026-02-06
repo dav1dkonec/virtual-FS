@@ -1,11 +1,5 @@
-ifeq ($(OS),Windows_NT)
-  ifeq ($(SHELL),)
-    SHELL := cmd.exe
-  endif
-  ifneq ($(findstring cmd,$(SHELL)),)
-    .SHELLFLAGS := /c
-  endif
-endif
+SHELL := cmd.exe
+.SHELLFLAGS := /c
 
 CC ?= gcc
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic
@@ -18,18 +12,8 @@ TARGET := fs.exe
 SOURCES := $(wildcard src/*.c)
 OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 
-ifeq ($(OS),Windows_NT)
-  ifneq ($(findstring sh,$(SHELL)),)
-    MKDIR_P ?= mkdir -p $(BUILD_DIR)
-    RMDIR ?= rm -rf $(BUILD_DIR)
-  else
-    MKDIR_P ?= if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
-    RMDIR ?= if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)
-  endif
-else
-  MKDIR_P ?= mkdir -p $(BUILD_DIR)
-  RMDIR ?= rm -rf $(BUILD_DIR)
-endif
+MKDIR_P ?= if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+RMDIR ?= if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)
 
 .PHONY: all clean
 
