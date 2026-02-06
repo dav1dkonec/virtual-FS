@@ -1,5 +1,11 @@
-SHELL := cmd.exe
-.SHELLFLAGS := /c
+ifeq ($(OS),Windows_NT)
+  ifeq ($(SHELL),)
+    SHELL := cmd.exe
+  endif
+  ifneq ($(findstring cmd,$(SHELL)),)
+    .SHELLFLAGS := /c
+  endif
+endif
 
 CC ?= gcc
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic
@@ -12,12 +18,25 @@ TARGET := fs.exe
 SOURCES := $(wildcard src/*.c)
 OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 
+ifeq ($(OS),Windows_NT)
+  ifneq ($(findstring sh,$(SHELL)),)
+    MKDIR_P ?= mkdir -p $(BUILD_DIR)
+    RMDIR ?= rm -rf $(BUILD_DIR)
+  else
+    MKDIR_P ?= if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+    RMDIR ?= if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)
+  endif
+else
+  MKDIR_P ?= mkdir -p $(BUILD_DIR)
+  RMDIR ?= rm -rf $(BUILD_DIR)
+endif
+
 .PHONY: all clean
 
 all: $(BUILD_DIR)/$(TARGET)
 
 $(BUILD_DIR):
-	if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+	$(MKDIR_P)
 
 $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
@@ -26,4 +45,4 @@ $(BUILD_DIR)/$(TARGET): $(OBJECTS)
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
 
 clean:
-	if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)
+	$(RMDIR)
