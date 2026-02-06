@@ -1,3 +1,6 @@
+SHELL := cmd.exe
+SHELLFLAGS := /c
+
 CC ?= gcc
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic
 CPPFLAGS ?= -I src
